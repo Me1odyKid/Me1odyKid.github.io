@@ -1,8 +1,523 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>宝宝的小站</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:12vh auto;padding:0 20px;line-height:1.8;color:#222}h1{font-size:32px}</style>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="baobao.loc.cc">
+  <title>baobao.loc.cc</title>
+  <style>
+    :root{
+      --white:#f5f5f7;
+      --gray:#86868b;
+      --blue:#2997ff;
+      --blue-dark:#0066cc;
+      --mx:0;
+      --my:0;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:#000}
+    body{
+      margin:0;background:#000;color:var(--white);overflow-x:hidden;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    }
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    ::selection{background:rgba(41,151,255,.35)}
+
+
+    .nav{
+      position:fixed;z-index:100;inset:0 0 auto;height:48px;
+      background:rgba(0,0,0,.86);backdrop-filter:saturate(180%) blur(20px);
+      -webkit-backdrop-filter:saturate(180%) blur(20px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .nav-inner{max-width:1024px;height:100%;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
+    .domain{font-size:13px;font-weight:600;color:#f5f5f7}
+    .nav-links{display:flex;gap:34px}
+    .nav-links a{font-size:12px;color:rgba(245,245,247,.78);transition:color .2s}
+    .nav-links a:hover{color:#fff}
+
+
+    .scroll-scene{position:relative;--p:0}
+    .sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .char{display:inline-block;will-change:transform,opacity,filter}
+
+    /* Hero */
+    .hero{height:190svh;background:#000}
+    .hero .sticky{flex-direction:column;text-align:center;padding:72px 24px 40px}
+    #space{
+      position:absolute;inset:0;width:100%;height:100%;
+      transform:translate(calc(var(--mx)*14px),calc(var(--my)*10px)) scale(calc(.92 + var(--p)*.18));
+      opacity:calc(.72 + var(--p)*.28);
+    }
+    .hero-vignette{
+      position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(circle at center,transparent 28%,rgba(0,0,0,.58) 78%,#000 100%);
+    }
+    .hero-copy{position:relative;z-index:2;width:min(1120px,100%);height:100%;pointer-events:none}
+    .hero-caption{
+      position:absolute;left:0;bottom:58px;text-align:left;max-width:420px;
+      opacity:min(1,max(0,calc(1.05 - var(--p)*1.7)));
+      transform:translateY(calc(var(--p)*-36px));
+    }
+    .hero-caption .small{color:#86868b;font-size:13px;font-weight:600;letter-spacing:.18em;margin-bottom:12px}
+    .hero-caption h1{margin:0;font-size:clamp(34px,4.6vw,58px);line-height:1.12;font-weight:650;letter-spacing:-.032em}
+    .hero-caption p{margin:14px 0 0;color:#a1a1a6;font-size:17px;line-height:1.55}
+    .callout{
+      position:absolute;display:flex;align-items:center;gap:14px;color:#f5f5f7;
+      font-size:15px;font-weight:600;letter-spacing:.04em;white-space:nowrap;
+    }
+    .callout::before{content:"";width:54px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.72))}
+    .callout.right{flex-direction:row-reverse}
+    .callout.right::before{background:linear-gradient(90deg,rgba(255,255,255,.72),transparent)}
+    .callout i{width:7px;height:7px;border-radius:50%;background:#2997ff;box-shadow:0 0 16px #2997ff}
+    .callout.c1{left:4%;top:34%;opacity:min(1,max(0,calc((var(--p) - .18)*3)));transform:translateX(calc((1 - var(--p))*-42px))}
+    .callout.c2{right:4%;top:43%;opacity:min(1,max(0,calc((var(--p) - .42)*3)));transform:translateX(calc((1 - var(--p))*42px))}
+    .callout.c3{left:8%;bottom:24%;opacity:min(1,max(0,calc((var(--p) - .66)*3.4)));transform:translateX(calc((1 - var(--p))*-42px))}
+    .scroll-cue{
+      position:absolute;z-index:3;left:50%;bottom:32px;transform:translateX(-50%);
+      color:#86868b;font-size:12px;letter-spacing:.22em;text-align:center;
+      opacity:min(1,max(0,calc(1 - var(--p)*3)));
+    }
+    .scroll-cue::after{
+      content:"";display:block;width:1px;height:44px;margin:12px auto 0;
+      background:linear-gradient(180deg,#86868b,transparent);transform-origin:top;
+      animation:cue 1.8s ease-in-out infinite;
+    }
+    @keyframes cue{50%{transform:scaleY(.42);opacity:.42}}
+
+    /* Worlds */
+    .world{height:150svh}
+    .world .sticky{flex-direction:column;text-align:center;padding:76px 24px 28px;justify-content:flex-start}
+    .world.light{background:#f5f5f7;color:#1d1d1f}
+    .world.dark{background:#000;color:#f5f5f7}
+    .world.blue{background:linear-gradient(180deg,#e8f1f8,#f5f5f7);color:#1d1d1f}
+    .world-inner{position:relative;z-index:3;width:100%}
+    .world-label{
+      font-size:15px;font-weight:600;letter-spacing:.18em;color:#86868b;margin-bottom:16px;
+      opacity:1;
+    }
+    .world h2{margin:0;font-size:clamp(44px,6.2vw,76px);line-height:1.08;font-weight:700;letter-spacing:-.042em;white-space:nowrap}
+    .world h2 .char{
+      opacity:1;
+    }
+    .world .desc{
+      margin:20px auto 14px;max-width:680px;font-size:clamp(18px,2.1vw,24px);line-height:1.45;font-weight:500;color:#6e6e73;
+      opacity:1;
+    }
+    .world.dark .desc{color:#a1a1a6}
+    .world-link,.soon{
+      position:relative;z-index:5;font-size:19px;
+      opacity:1;display:inline-block;
+    }
+    .world-link{color:var(--blue-dark)}
+    .world.dark .world-link{color:var(--blue)}
+    .world-link:hover{text-decoration:underline}
+    .world-link::after{content:" ›"}
+    .soon{color:#86868b;font-size:17px}
+    .visual{
+      position:relative;width:min(900px,100%);flex:1;min-height:0;margin-top:8px;
+      transform:translateX(calc(var(--mx)*10px)) translateY(calc((.5 - var(--p))*22px));
+      opacity:1;
+    }
+    .visual svg{width:100%;height:100%;overflow:visible}
+    .layer{transform:translateY(calc((.5 - var(--p))*var(--depth)*1px));will-change:transform}
+    .thin{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+    .thin-soft{fill:none;stroke:currentColor;stroke-width:1;opacity:.34;stroke-linecap:round;stroke-linejoin:round}
+    .fill-soft{fill:currentColor;opacity:.055}
+    .glass{fill:rgba(41,151,255,.16);stroke:rgba(0,102,204,.34);stroke-width:1}
+    .glow-door{fill:url(#doorGlow);filter:drop-shadow(0 0 26px rgba(255,159,10,.42))}
+    .pulse-dot{animation:pulseDot 1.5s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+    @keyframes pulseDot{to{transform:scale(1.65);opacity:.55}}
+
+    /* Specs */
+    .specs{background:#fff;color:#1d1d1f;padding:132px 24px}
+    .specs-inner{max-width:1024px;margin:auto}
+    .specs h2{margin:0 0 76px;font-size:clamp(46px,6.6vw,84px);line-height:1.08;letter-spacing:-.042em}
+    .specs h2 span{color:#86868b}
+    .spec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+    .spec{position:relative;padding-top:30px;opacity:0;transform:translateY(44px);transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+    .spec::before{content:"";position:absolute;left:0;top:0;height:1px;width:100%;background:#d2d2d7;transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
+    .spec.visible{opacity:1;transform:none}
+    .spec.visible::before{transform:scaleX(1)}
+    .spec b{display:block;font-size:clamp(38px,4.6vw,58px);line-height:1.05;letter-spacing:-.04em}
+    .spec span{display:block;margin-top:12px;color:#6e6e73;font-size:17px;line-height:1.55}
+
+    /* Final */
+    .final{height:150svh;background:#000}
+    .final .sticky{flex-direction:column;text-align:center;padding:80px 24px}
+    .final-glow{
+      position:absolute;inset:-34% 8% auto;height:82%;pointer-events:none;
+      background:radial-gradient(ellipse,rgba(10,132,255,.34),transparent 68%);filter:blur(24px);
+      opacity:min(1,max(0,calc(.18 + var(--p)*.82)));
+      transform:scale(calc(.82 + var(--p)*.28));
+    }
+    .final-domain{
+      position:relative;margin:0;font-size:clamp(36px,6.4vw,78px);line-height:1.08;font-weight:700;letter-spacing:-.046em;white-space:nowrap;
+      transform:scale(calc(.9 + var(--p)*.1));
+    }
+    .final-domain .char{
+      opacity:1;
+    }
+    .copy{
+      position:relative;margin-top:42px;border:0;border-radius:999px;padding:13px 26px;background:#0071e3;color:#fff;
+      font-size:17px;font-weight:500;cursor:pointer;transition:background .2s,transform .2s;
+      opacity:1;
+    }
+    .copy:hover{background:#0077ed}
+    footer{background:#000;color:#6e6e73;border-top:1px solid rgba(255,255,255,.1);font-size:12px}
+    .footer-inner{max-width:1024px;margin:auto;padding:28px 22px 42px}
+
+    @media(max-width:700px){
+      .nav-links{gap:22px}
+      .hero-caption{left:0;bottom:76px;max-width:300px}
+      .callout{display:none}
+      .world .sticky{padding-top:84px}
+      .world h2{font-size:clamp(40px,11vw,56px)}
+      .visual{width:132vw;height:50svh}
+      .spec-grid{grid-template-columns:1fr;gap:38px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      .scroll-cue::after,.pulse-dot{animation:none}
+    }
+  </style>
 </head>
-<body><h1>你好，我是宝宝</h1><p>这是我的小站：baobao.loc.cc</p><p>正在建设中，欢迎来玩。</p></body>
+<body>
+
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-inner">
+      <a class="domain" href="#top">baobao.loc.cc</a>
+      <div class="nav-links">
+        <a href="#worlds">世界</a>
+        <a href="#specs">概览</a>
+        <a href="#entrance">入口</a>
+      </div>
+    </div>
+  </nav>
+
+
+  <main id="top">
+    <header class="hero scroll-scene" data-progress data-dot="开始">
+      <div class="sticky">
+        <canvas id="space" aria-hidden="true"></canvas>
+        <div class="hero-vignette"></div>
+        <div class="hero-copy">
+          <div class="hero-caption">
+            <div class="small">BAOBAO.LOC.CC</div>
+            <h1>实时 3D，<br>在浏览器中运行。</h1>
+            <p>无需安装。电脑与手机均可访问。</p>
+          </div>
+          <div class="callout c1"><i></i>实时渲染</div>
+          <div class="callout c2 right"><i></i>无需安装</div>
+          <div class="callout c3"><i></i>持续扩建</div>
+        </div>
+        <div class="scroll-cue">向下滚动</div>
+      </div>
+    </header>
+
+
+    <div id="worlds">
+      <section class="world light scroll-scene" data-progress data-dot="山外山">
+        <div class="sticky">
+          <div class="world-inner">
+            <div class="world-label">建筑</div>
+            <h2 data-split>山外山</h2>
+            <p class="desc">空间，逐层展开。<br>光影，随时间流动。</p>
+            <a class="world-link" href="https://muse.ai/s/xin-zhong-shi-san-ceng-bie-shu-3dmo-xqm71nzcxoxqfc/XJMyjVmOZI_rNzVVtZnMNlAPkPpVgEAwyXNqlYkhDIo" target="_blank" rel="noopener">进入体验</a>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <svg viewBox="0 0 1000 560">
+              <g class="layer" style="--depth:34">
+                <path class="thin-soft draw" d="M40 500 L300 250 L470 500 M430 500 L690 190 L960 500"/>
+              </g>
+              <g class="layer" style="--depth:16">
+                <path class="fill-soft" d="M300 500 L300 300 L700 300 L700 500 Z"/>
+                <path class="thin draw" d="M250 310 L500 190 L750 310 M285 310 L285 500 M715 310 L715 500 M285 500 L715 500"/>
+                <path class="thin-soft draw" d="M285 385 L715 385 M285 445 L715 445"/>
+                <rect class="glass draw" x="330" y="330" width="72" height="48"/>
+                <rect class="glass draw" x="464" y="330" width="72" height="48"/>
+                <rect class="glass draw" x="598" y="330" width="72" height="48"/>
+                <rect class="glass draw" x="330" y="405" width="72" height="70"/>
+                <rect class="glass draw" x="598" y="405" width="72" height="70"/>
+                <path class="thin draw" d="M464 500 L464 405 L536 405 L536 500"/>
+              </g>
+              <g class="layer" style="--depth:-12">
+                <path class="thin-soft draw" d="M120 500 L880 500"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="world dark scroll-scene" data-progress data-dot="秦宫摇摇车">
+        <div class="sticky">
+          <div class="world-inner">
+            <div class="world-label">互动场景</div>
+            <h2 data-split>秦宫摇摇车</h2>
+            <p class="desc">庄严。荒诞。<br>同时发生。</p>
+            <a class="world-link" href="https://muse.ai/s/qin-shi-huang-zuo-xi-yang-53c04953-xow7isxexuxqhxte/XPj0MNjazRdMOonnJhY04ldwRLINc-D6eDnPqeeIcZ4" target="_blank" rel="noopener">进入体验</a>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <svg viewBox="0 0 1000 560">
+              <defs>
+                <radialGradient id="doorGlow" cx="50%" cy="34%" r="72%">
+                  <stop offset="0%" stop-color="#fff3d6"/>
+                  <stop offset="48%" stop-color="#ff9f0a"/>
+                  <stop offset="100%" stop-color="#5c2b05"/>
+                </radialGradient>
+              </defs>
+              <g class="layer" style="--depth:28">
+                <path class="thin-soft draw" d="M90 500 L910 500"/>
+              </g>
+              <g class="layer" style="--depth:12">
+                <path class="thin draw" d="M190 250 L500 120 L810 250 M235 250 L235 500 M765 250 L765 500"/>
+                <path class="thin-soft draw" d="M235 310 L765 310 M330 310 L330 500 M670 310 L670 500"/>
+                <rect class="glow-door" x="438" y="310" width="124" height="190"/>
+              </g>
+              <g class="layer" style="--depth:-16">
+                <circle class="pulse-dot" cx="300" cy="448" r="7" fill="#ff453a"/>
+                <circle class="pulse-dot" cx="390" cy="448" r="7" fill="#ffd60a" style="animation-delay:.18s"/>
+                <circle class="pulse-dot" cx="500" cy="448" r="7" fill="#64d2ff" style="animation-delay:.36s"/>
+                <circle class="pulse-dot" cx="610" cy="448" r="7" fill="#30d158" style="animation-delay:.54s"/>
+                <circle class="pulse-dot" cx="700" cy="448" r="7" fill="#bf5af2" style="animation-delay:.72s"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="world blue scroll-scene" data-progress data-dot="运输船">
+        <div class="sticky">
+          <div class="world-inner">
+            <div class="world-label">游戏</div>
+            <h2 data-split>运输船 1v1</h2>
+            <p class="desc">几秒。<br>定胜负。</p>
+            <a class="world-link" href="https://muse.ai/s/cf-yun-shu-chuan-1v1-she-ji-xgt7isxihhxevxc/ilsKadBJ3GpvuO7xTP8CqGMgEGRzZhc7k38m90qgHZs" target="_blank" rel="noopener">进入体验</a>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <svg viewBox="0 0 1000 560">
+              <g class="layer" style="--depth:30">
+                <circle class="thin draw" cx="790" cy="150" r="62" stroke="#ff453a"/>
+                <path class="thin draw" d="M790 62 L790 238 M702 150 L878 150" stroke="#ff453a"/>
+              </g>
+              <g class="layer" style="--depth:10">
+                <path class="fill-soft" d="M130 430 L760 430 L900 500 L220 500 Z"/>
+                <path class="thin draw" d="M130 430 L760 430 L900 500 L220 500 Z M130 430 L220 500"/>
+                <path class="thin draw" d="M410 430 L450 300 L590 300 L640 430 M450 300 L590 300"/>
+                <path class="thin-soft draw" d="M250 430 L250 360 L360 360 L390 430 M650 430 L680 370 L760 430"/>
+              </g>
+              <g class="layer" style="--depth:-18">
+                <path class="thin-soft draw" d="M60 525 Q180 500 300 525 T540 525 T780 525 T1020 525"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="specs" id="specs">
+      <div class="specs-inner">
+        <h2>实时。流畅。<br><span>随处访问。</span></h2>
+        <div class="spec-grid">
+          <div class="spec"><b>实时 3D</b><span>每个世界都在设备上即时渲染。</span></div>
+          <div class="spec"><b>无需安装</b><span>电脑、平板、手机均可访问。</span></div>
+          <div class="spec"><b>持续扩建</b><span>新的世界陆续加入，入口始终不变。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final scroll-scene" id="entrance" data-progress data-dot="入口">
+      <div class="sticky">
+        <div class="final-glow"></div>
+        <h2 class="final-domain" data-split>baobao.loc.cc</h2>
+        <button class="copy" id="copyBtn" type="button">复制地址</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">© 2026 baobao.loc.cc</div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-split]').forEach(el => {
+      const text = el.textContent;
+      el.textContent = '';
+      el.setAttribute('aria-label', text);
+      [...text].forEach((ch, i) => {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.style.setProperty('--i', i);
+        span.textContent = ch === ' ' ? '\u00a0' : ch;
+        span.setAttribute('aria-hidden', 'true');
+        el.appendChild(span);
+      });
+    });
+
+    const sceneEls = [...document.querySelectorAll('[data-progress]')];
+    const scenes = sceneEls.map(el => ({
+      el,
+      target: 0,
+      current: 0,
+      draws: [...el.querySelectorAll('.draw')].map(node => {
+        let length = 0;
+        try { length = node.getTotalLength(); } catch {}
+        if (length) {
+          node.style.strokeDasharray = length;
+          node.style.strokeDashoffset = 0;
+        }
+        return {node, length};
+      })
+    }));
+
+    const clamp01 = value => Math.min(1, Math.max(0, value));
+
+    function measure() {
+      const vh = innerHeight;
+      let active = 0;
+      let best = Infinity;
+      scenes.forEach((scene, index) => {
+        const rect = scene.el.getBoundingClientRect();
+        const total = Math.max(1, scene.el.offsetHeight - vh);
+        scene.target = clamp01(-rect.top / total);
+        const distance = Math.abs(rect.top + rect.height / 2 - vh / 2);
+        if (distance < best) { best = distance; active = index; }
+      });
+    }
+
+    const canvas = document.getElementById('space');
+    const ctx = canvas.getContext('2d');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let canvasW = 0, canvasH = 0, angle = 0, heroVisible = true;
+    let particles = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(devicePixelRatio || 1, 1.6);
+      canvasW = innerWidth; canvasH = innerHeight;
+      canvas.width = canvasW * dpr;
+      canvas.height = canvasH * dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const count = Math.min(170, Math.max(80, Math.floor(canvasW / 9)));
+      particles = Array.from({length:count}, () => ({
+        x:Math.random()*canvasW,
+        y:Math.random()*canvasH,
+        z:Math.random()*.9+.1,
+        r:Math.random()*1.6+.3,
+        phase:Math.random()*Math.PI*2
+      }));
+    }
+
+    function drawSpace(progress, time) {
+      if (!heroVisible || !canvasW) return;
+      const cx = canvasW / 2;
+      const cy = canvasH * .5;
+      const radius = Math.min(canvasW, canvasH) * (.23 + progress * .075);
+      ctx.clearRect(0,0,canvasW,canvasH);
+
+      for (const p of particles) {
+        const drift = Math.sin(time*.00025 + p.phase) * 10 * p.z;
+        const x = p.x + drift + (progress - .5) * 70 * p.z;
+        const y = p.y - progress * 90 * p.z;
+        const alpha = .12 + p.z * .55;
+        ctx.beginPath();
+        ctx.arc(x, y, p.r * (0.7 + progress), 0, Math.PI*2);
+        ctx.fillStyle = p.z > .72 ? `rgba(142,203,255,${alpha})` : `rgba(245,245,247,${alpha})`;
+        ctx.fill();
+      }
+
+      const glow = ctx.createRadialGradient(cx,cy,0,cx,cy,radius*1.55);
+      glow.addColorStop(0,'rgba(94,92,230,.34)');
+      glow.addColorStop(.52,'rgba(10,132,255,.14)');
+      glow.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx,cy,radius*1.55,0,Math.PI*2); ctx.fill();
+
+      ctx.lineWidth = 1;
+      for (let i=0;i<10;i++) {
+        const lat = -Math.PI/2 + i*Math.PI/9;
+        const y = cy + Math.sin(lat)*radius;
+        const rx = Math.cos(lat)*radius;
+        ctx.strokeStyle = `rgba(245,245,247,${.08 + Math.cos(lat)*.14})`;
+        ctx.beginPath(); ctx.ellipse(cx,y,rx,Math.max(1,rx*.24),0,0,Math.PI*2); ctx.stroke();
+      }
+      for (let i=0;i<14;i++) {
+        const phase = angle + i*Math.PI/7;
+        const rx = Math.abs(Math.cos(phase))*radius;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(142,203,255,.36)' : 'rgba(245,245,247,.16)';
+        ctx.beginPath(); ctx.ellipse(cx,cy,Math.max(1,rx),radius,0,0,Math.PI*2); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.46)';
+      ctx.beginPath(); ctx.arc(cx,cy,radius,0,Math.PI*2); ctx.stroke();
+
+      for (let ring=0; ring<3; ring++) {
+        const rr = radius * (1.14 + ring*.16 + progress*.12);
+        ctx.strokeStyle = `rgba(255,255,255,${.18 - ring*.04})`;
+        ctx.beginPath();
+        ctx.ellipse(cx,cy,rr,rr*.34,-.18 + ring*.07,0,Math.PI*2);
+        ctx.stroke();
+      }
+
+      const orbitR = radius * 1.3;
+      const px = cx + Math.cos(angle*1.65)*orbitR;
+      const py = cy + Math.sin(angle*1.65)*orbitR*.34 - Math.sin(angle*1.65)*orbitR*.16;
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = '#2997ff'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(px,py,3.4,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      angle += reduced ? 0 : .0032 + progress*.004;
+    }
+
+    function frame(time) {
+      measure();
+      for (const scene of scenes) {
+        scene.current += (scene.target - scene.current) * (reduced ? 1 : .085);
+        if (Math.abs(scene.target - scene.current) < .0004) scene.current = scene.target;
+        scene.el.style.setProperty('--p', scene.current.toFixed(4));
+        const drawProgress = 1;
+        for (const item of scene.draws) {
+          if (item.length) item.node.style.strokeDashoffset = item.length * (1 - drawProgress);
+        }
+      }
+      drawSpace(scenes[0]?.current || 0, time);
+      requestAnimationFrame(frame);
+    }
+
+    new IntersectionObserver(entries => {
+      heroVisible = entries[0].isIntersecting;
+    }).observe(canvas);
+
+    const specObserver = new IntersectionObserver(entries => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), index * 130);
+          specObserver.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.28});
+    document.querySelectorAll('.spec').forEach(el => specObserver.observe(el));
+
+    addEventListener('pointermove', event => {
+      document.documentElement.style.setProperty('--mx', ((event.clientX / innerWidth) - .5).toFixed(3));
+      document.documentElement.style.setProperty('--my', ((event.clientY / innerHeight) - .5).toFixed(3));
+    }, {passive:true});
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('https://baobao.loc.cc');
+        copyBtn.textContent = '已复制';
+      } catch {
+        copyBtn.textContent = 'https://baobao.loc.cc';
+      }
+      setTimeout(() => copyBtn.textContent = '复制地址', 1800);
+    });
+
+    addEventListener('resize', resizeCanvas, {passive:true});
+    resizeCanvas();
+    requestAnimationFrame(frame);
+  </script>
+</body>
 </html>
